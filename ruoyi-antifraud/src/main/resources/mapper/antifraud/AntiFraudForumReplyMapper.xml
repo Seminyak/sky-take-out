@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.antifraud.mapper.AntiFraudForumReplyMapper">
+    
+    <resultMap type="AntiFraudForumReply" id="AntiFraudForumReplyResult">
+        <result property="id"    column="id"    />
+        <result property="postId"    column="post_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="parentId"    column="parent_id"    />
+        <result property="content"    column="content"    />
+        <result property="images"    column="images"    />
+        <result property="likeCount"    column="like_count"    />
+        <result property="status"    column="status"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="nickName"    column="nick_name"    />
+        <result property="avatar"    column="avatar"    />
+    </resultMap>
+
+    <sql id="selectAntiFraudForumReplyVo">
+        select r.id, r.post_id, r.user_id, r.parent_id, r.content, r.images, r.like_count, r.status, r.create_time,
+               u.nick_name, u.avatar
+        from anti_fraud_forum_reply r
+        left join sys_user u on r.user_id = u.user_id
+    </sql>
+
+    <select id="selectAntiFraudForumReplyList" parameterType="AntiFraudForumReply" resultMap="AntiFraudForumReplyResult">
+        <include refid="selectAntiFraudForumReplyVo"/>
+        <where>  
+            <if test="postId != null "> and r.post_id = #{postId}</if>
+            <if test="userId != null "> and r.user_id = #{userId}</if>
+            <if test="status != null  and status != ''"> and r.status = #{status}</if>
+        </where>
+        order by r.create_time asc
+    </select>
+    
+    <select id="selectAntiFraudForumReplyById" parameterType="Long" resultMap="AntiFraudForumReplyResult">
+        <include refid="selectAntiFraudForumReplyVo"/>
+        where r.id = #{id}
+    </select>
+
+    <select id="selectReplyListByPostId" parameterType="Long" resultMap="AntiFraudForumReplyResult">
+        <include refid="selectAntiFraudForumReplyVo"/>
+        where r.post_id = #{postId} and r.status = '1'
+        order by r.create_time asc
+    </select>
+
+    <insert id="insertAntiFraudForumReply" parameterType="AntiFraudForumReply" useGeneratedKeys="true" keyProperty="id">
+        insert into anti_fraud_forum_reply
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="postId != null">post_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="parentId != null">parent_id,</if>
+            <if test="content != null">content,</if>
+            <if test="images != null">images,</if>
+            <if test="likeCount != null">like_count,</if>
+            <if test="status != null">status,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="postId != null">#{postId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="parentId != null">#{parentId},</if>
+            <if test="content != null">#{content},</if>
+            <if test="images != null">#{images},</if>
+            <if test="likeCount != null">#{likeCount},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateAntiFraudForumReply" parameterType="AntiFraudForumReply">
+        update anti_fraud_forum_reply
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="content != null">content = #{content},</if>
+            <if test="status != null">status = #{status},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteAntiFraudForumReplyById" parameterType="Long">
+        delete from anti_fraud_forum_reply where id = #{id}
+    </delete>
+
+    <delete id="deleteAntiFraudForumReplyByIds" parameterType="String">
+        delete from anti_fraud_forum_reply where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <update id="likeReply" parameterType="Long">
+        update anti_fraud_forum_reply set like_count = like_count + 1 where id = #{id}
+    </update>
+</mapper>

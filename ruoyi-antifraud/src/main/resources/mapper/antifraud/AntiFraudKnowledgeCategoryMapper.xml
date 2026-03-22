@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.antifraud.mapper.AntiFraudKnowledgeCategoryMapper">
+    
+    <resultMap type="AntiFraudKnowledgeCategory" id="AntiFraudKnowledgeCategoryResult">
+        <result property="id"    column="id"    />
+        <result property="parentId"    column="parent_id"    />
+        <result property="categoryName"    column="category_name"    />
+        <result property="categoryCode"    column="category_code"    />
+        <result property="sortOrder"    column="sort_order"    />
+        <result property="icon"    column="icon"    />
+        <result property="status"    column="status"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectAntiFraudKnowledgeCategoryVo">
+        select id, parent_id, category_name, category_code, sort_order, icon, status, create_by, create_time, update_by, update_time, remark from anti_fraud_knowledge_category
+    </sql>
+
+    <select id="selectAntiFraudKnowledgeCategoryList" parameterType="AntiFraudKnowledgeCategory" resultMap="AntiFraudKnowledgeCategoryResult">
+        <include refid="selectAntiFraudKnowledgeCategoryVo"/>
+        <where>  
+            <if test="parentId != null "> and parent_id = #{parentId}</if>
+            <if test="categoryName != null  and categoryName != ''"> and category_name like concat('%', #{categoryName}, '%')</if>
+            <if test="categoryCode != null  and categoryCode != ''"> and category_code = #{categoryCode}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+        </where>
+        order by parent_id, sort_order
+    </select>
+    
+    <select id="selectAntiFraudKnowledgeCategoryById" parameterType="Long" resultMap="AntiFraudKnowledgeCategoryResult">
+        <include refid="selectAntiFraudKnowledgeCategoryVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertAntiFraudKnowledgeCategory" parameterType="AntiFraudKnowledgeCategory" useGeneratedKeys="true" keyProperty="id">
+        insert into anti_fraud_knowledge_category
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="parentId != null">parent_id,</if>
+            <if test="categoryName != null and categoryName != ''">category_name,</if>
+            <if test="categoryCode != null and categoryCode != ''">category_code,</if>
+            <if test="sortOrder != null">sort_order,</if>
+            <if test="icon != null">icon,</if>
+            <if test="status != null">status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="parentId != null">#{parentId},</if>
+            <if test="categoryName != null and categoryName != ''">#{categoryName},</if>
+            <if test="categoryCode != null and categoryCode != ''">#{categoryCode},</if>
+            <if test="sortOrder != null">#{sortOrder},</if>
+            <if test="icon != null">#{icon},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateAntiFraudKnowledgeCategory" parameterType="AntiFraudKnowledgeCategory">
+        update anti_fraud_knowledge_category
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="parentId != null">parent_id = #{parentId},</if>
+            <if test="categoryName != null and categoryName != ''">category_name = #{categoryName},</if>
+            <if test="categoryCode != null and categoryCode != ''">category_code = #{categoryCode},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="icon != null">icon = #{icon},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteAntiFraudKnowledgeCategoryById" parameterType="Long">
+        delete from anti_fraud_knowledge_category where id = #{id}
+    </delete>
+
+    <delete id="deleteAntiFraudKnowledgeCategoryByIds" parameterType="String">
+        delete from anti_fraud_knowledge_category where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="hasChildByCategory" resultType="int">
+        select count(1) from anti_fraud_knowledge_category where parent_id = #{id} limit 1
+    </select>
+
+    <select id="checkCategoryCodeUnique" parameterType="String" resultMap="AntiFraudKnowledgeCategoryResult">
+        <include refid="selectAntiFraudKnowledgeCategoryVo"/>
+        where category_code = #{categoryCode} limit 1
+    </select>
+</mapper>
+

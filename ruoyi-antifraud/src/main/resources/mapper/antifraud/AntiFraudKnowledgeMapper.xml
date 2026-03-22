@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.antifraud.mapper.AntiFraudKnowledgeMapper">
+    
+    <resultMap type="AntiFraudKnowledge" id="AntiFraudKnowledgeResult">
+        <result property="id"    column="id"    />
+        <result property="categoryId"    column="category_id"    />
+        <result property="categoryName"    column="category_name"    />
+        <result property="title"    column="title"    />
+        <result property="contentType"    column="content_type"    />
+        <result property="coverImage"    column="cover_image"    />
+        <result property="content"    column="content"    />
+        <result property="mediaUrl"    column="media_url"    />
+        <result property="author"    column="author"    />
+        <result property="source"    column="source"    />
+        <result property="viewCount"    column="view_count"    />
+        <result property="likeCount"    column="like_count"    />
+        <result property="collectCount"    column="collect_count"    />
+        <result property="shareCount"    column="share_count"    />
+        <result property="isTop"    column="is_top"    />
+        <result property="isRecommend"    column="is_recommend"    />
+        <result property="publishStatus"    column="publish_status"    />
+        <result property="publishTime"    column="publish_time"    />
+        <result property="auditBy"    column="audit_by"    />
+        <result property="auditTime"    column="audit_time"    />
+        <result property="auditRemark"    column="audit_remark"    />
+        <result property="tags"    column="tags"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectAntiFraudKnowledgeVo">
+        select k.id, k.category_id, c.category_name, k.title, k.content_type, k.cover_image, k.content, 
+               k.media_url, k.author, k.source, k.view_count, k.like_count, k.collect_count, k.share_count, 
+               k.is_top, k.is_recommend, k.publish_status, k.publish_time, k.audit_by, k.audit_time, 
+               k.audit_remark, k.tags, k.create_by, k.create_time, k.update_by, k.update_time, k.remark
+        from anti_fraud_knowledge k
+        left join anti_fraud_knowledge_category c on k.category_id = c.id
+    </sql>
+
+    <select id="selectAntiFraudKnowledgeList" parameterType="AntiFraudKnowledge" resultMap="AntiFraudKnowledgeResult">
+        <include refid="selectAntiFraudKnowledgeVo"/>
+        <where>  
+            <if test="categoryId != null "> and k.category_id = #{categoryId}</if>
+            <if test="title != null  and title != ''"> and k.title like concat('%', #{title}, '%')</if>
+            <if test="contentType != null  and contentType != ''"> and k.content_type = #{contentType}</if>
+            <if test="publishStatus != null  and publishStatus != ''"> and k.publish_status = #{publishStatus}</if>
+            <if test="isTop != null  and isTop != ''"> and k.is_top = #{isTop}</if>
+            <if test="isRecommend != null  and isRecommend != ''"> and k.is_recommend = #{isRecommend}</if>
+            <if test="author != null  and author != ''"> and k.author like concat('%', #{author}, '%')</if>
+            <if test="tags != null  and tags != ''"> and k.tags like concat('%', #{tags}, '%')</if>
+        </where>
+        order by k.is_top desc, k.publish_time desc, k.id desc
+    </select>
+
+    <select id="selectPublishedKnowledgeList" parameterType="AntiFraudKnowledge" resultMap="AntiFraudKnowledgeResult">
+        <include refid="selectAntiFraudKnowledgeVo"/>
+        <where>  
+            and k.publish_status = '2'
+            <if test="categoryId != null "> and k.category_id = #{categoryId}</if>
+            <if test="title != null  and title != ''"> and k.title like concat('%', #{title}, '%')</if>
+            <if test="contentType != null  and contentType != ''"> and k.content_type = #{contentType}</if>
+            <if test="tags != null  and tags != ''"> and k.tags like concat('%', #{tags}, '%')</if>
+        </where>
+        order by k.is_top desc, k.publish_time desc
+    </select>
+    
+    <select id="selectAntiFraudKnowledgeById" parameterType="Long" resultMap="AntiFraudKnowledgeResult">
+        <include refid="selectAntiFraudKnowledgeVo"/>
+        where k.id = #{id}
+    </select>
+        
+    <insert id="insertAntiFraudKnowledge" parameterType="AntiFraudKnowledge" useGeneratedKeys="true" keyProperty="id">
+        insert into anti_fraud_knowledge
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="categoryId != null">category_id,</if>
+            <if test="title != null and title != ''">title,</if>
+            <if test="contentType != null and contentType != ''">content_type,</if>
+            <if test="coverImage != null">cover_image,</if>
+            <if test="content != null">content,</if>
+            <if test="mediaUrl != null">media_url,</if>
+            <if test="author != null">author,</if>
+            <if test="source != null">source,</if>
+            <if test="viewCount != null">view_count,</if>
+            <if test="likeCount != null">like_count,</if>
+            <if test="collectCount != null">collect_count,</if>
+            <if test="shareCount != null">share_count,</if>
+            <if test="isTop != null">is_top,</if>
+            <if test="isRecommend != null">is_recommend,</if>
+            <if test="publishStatus != null">publish_status,</if>
+            <if test="publishTime != null">publish_time,</if>
+            <if test="auditBy != null">audit_by,</if>
+            <if test="auditTime != null">audit_time,</if>
+            <if test="auditRemark != null">audit_remark,</if>
+            <if test="tags != null">tags,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="categoryId != null">#{categoryId},</if>
+            <if test="title != null and title != ''">#{title},</if>
+            <if test="contentType != null and contentType != ''">#{contentType},</if>
+            <if test="coverImage != null">#{coverImage},</if>
+            <if test="content != null">#{content},</if>
+            <if test="mediaUrl != null">#{mediaUrl},</if>
+            <if test="author != null">#{author},</if>
+            <if test="source != null">#{source},</if>
+            <if test="viewCount != null">#{viewCount},</if>
+            <if test="likeCount != null">#{likeCount},</if>
+            <if test="collectCount != null">#{collectCount},</if>
+            <if test="shareCount != null">#{shareCount},</if>
+            <if test="isTop != null">#{isTop},</if>
+            <if test="isRecommend != null">#{isRecommend},</if>
+            <if test="publishStatus != null">#{publishStatus},</if>
+            <if test="publishTime != null">#{publishTime},</if>
+            <if test="auditBy != null">#{auditBy},</if>
+            <if test="auditTime != null">#{auditTime},</if>
+            <if test="auditRemark != null">#{auditRemark},</if>
+            <if test="tags != null">#{tags},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateAntiFraudKnowledge" parameterType="AntiFraudKnowledge">
+        update anti_fraud_knowledge
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="contentType != null and contentType != ''">content_type = #{contentType},</if>
+            <if test="coverImage != null">cover_image = #{coverImage},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="mediaUrl != null">media_url = #{mediaUrl},</if>
+            <if test="author != null">author = #{author},</if>
+            <if test="source != null">source = #{source},</if>
+            <if test="viewCount != null">view_count = #{viewCount},</if>
+            <if test="likeCount != null">like_count = #{likeCount},</if>
+            <if test="collectCount != null">collect_count = #{collectCount},</if>
+            <if test="shareCount != null">share_count = #{shareCount},</if>
+            <if test="isTop != null">is_top = #{isTop},</if>
+            <if test="isRecommend != null">is_recommend = #{isRecommend},</if>
+            <if test="publishStatus != null">publish_status = #{publishStatus},</if>
+            <if test="publishTime != null">publish_time = #{publishTime},</if>
+            <if test="auditBy != null">audit_by = #{auditBy},</if>
+            <if test="auditTime != null">audit_time = #{auditTime},</if>
+            <if test="auditRemark != null">audit_remark = #{auditRemark},</if>
+            <if test="tags != null">tags = #{tags},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteAntiFraudKnowledgeById" parameterType="Long">
+        delete from anti_fraud_knowledge where id = #{id}
+    </delete>
+
+    <delete id="deleteAntiFraudKnowledgeByIds" parameterType="String">
+        delete from anti_fraud_knowledge where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <update id="increaseViewCount" parameterType="Long">
+        update anti_fraud_knowledge set view_count = view_count + 1 where id = #{id}
+    </update>
+
+    <update id="increaseLikeCount" parameterType="Long">
+        update anti_fraud_knowledge set like_count = like_count + 1 where id = #{id}
+    </update>
+
+    <update id="increaseCollectCount" parameterType="Long">
+        update anti_fraud_knowledge set collect_count = collect_count + 1 where id = #{id}
+    </update>
+
+    <update id="increaseShareCount" parameterType="Long">
+        update anti_fraud_knowledge set share_count = share_count + 1 where id = #{id}
+    </update>
+
+    <select id="selectRecommendKnowledgeList" parameterType="int" resultMap="AntiFraudKnowledgeResult">
+        <include refid="selectAntiFraudKnowledgeVo"/>
+        where k.publish_status = '2' and k.is_recommend = '1'
+        order by k.publish_time desc
+        limit #{limit}
+    </select>
+</mapper>
+

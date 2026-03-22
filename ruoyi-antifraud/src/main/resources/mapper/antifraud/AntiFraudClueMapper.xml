@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.antifraud.mapper.AntiFraudClueMapper">
+    
+    <resultMap type="AntiFraudClue" id="AntiFraudClueResult">
+        <result property="id"    column="id"    />
+        <result property="clueNo"    column="clue_no"    />
+        <result property="categoryId"    column="category_id"    />
+        <result property="categoryName"    column="category_name"    />
+        <result property="title"    column="title"    />
+        <result property="description"    column="description"    />
+        <result property="evidenceFiles"    column="evidence_files"    />
+        <result property="contactInfo"    column="contact_info"    />
+        <result property="location"    column="location"    />
+        <result property="occurTime"    column="occur_time"    />
+        <result property="isAnonymous"    column="is_anonymous"    />
+        <result property="submitUserId"    column="submit_user_id"    />
+        <result property="submitUserName"    column="submit_user_name"    />
+        <result property="submitTime"    column="submit_time"    />
+        <result property="priorityLevel"    column="priority_level"    />
+        <result property="processStatus"    column="process_status"    />
+        <result property="assignTo"    column="assign_to"    />
+        <result property="assignToName"    column="assign_to_name"    />
+        <result property="assignTime"    column="assign_time"    />
+        <result property="processResult"    column="process_result"    />
+        <result property="processTime"    column="process_time"    />
+        <result property="closeTime"    column="close_time"    />
+        <result property="feedbackContent"    column="feedback_content"    />
+        <result property="feedbackTime"    column="feedback_time"    />
+        <result property="isVerified"    column="is_verified"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectAntiFraudClueVo">
+        select c.id, c.clue_no, c.category_id, cat.category_name, c.title, c.description, c.evidence_files, 
+               c.contact_info, c.location, c.occur_time, c.is_anonymous, c.submit_user_id, su.nick_name as submit_user_name,
+               c.submit_time, c.priority_level, c.process_status, c.assign_to, au.nick_name as assign_to_name,
+               c.assign_time, c.process_result, c.process_time, c.close_time, c.feedback_content, c.feedback_time, 
+               c.is_verified, c.create_by, c.create_time, c.update_by, c.update_time, c.remark
+        from anti_fraud_clue c
+        left join anti_fraud_clue_category cat on c.category_id = cat.id
+        left join sys_user su on c.submit_user_id = su.user_id
+        left join sys_user au on c.assign_to = au.user_id
+    </sql>
+
+    <select id="selectAntiFraudClueList" parameterType="AntiFraudClue" resultMap="AntiFraudClueResult">
+        <include refid="selectAntiFraudClueVo"/>
+        <where>  
+            <if test="clueNo != null  and clueNo != ''"> and c.clue_no = #{clueNo}</if>
+            <if test="categoryId != null "> and c.category_id = #{categoryId}</if>
+            <if test="title != null  and title != ''"> and c.title like concat('%', #{title}, '%')</if>
+            <if test="processStatus != null  and processStatus != ''"> and c.process_status = #{processStatus}</if>
+            <if test="priorityLevel != null  and priorityLevel != ''"> and c.priority_level = #{priorityLevel}</if>
+            <if test="isAnonymous != null  and isAnonymous != ''"> and c.is_anonymous = #{isAnonymous}</if>
+            <if test="submitUserId != null "> and c.submit_user_id = #{submitUserId}</if>
+            <if test="assignTo != null "> and c.assign_to = #{assignTo}</if>
+            <if test="isVerified != null  and isVerified != ''"> and c.is_verified = #{isVerified}</if>
+        </where>
+        order by c.priority_level, c.submit_time desc
+    </select>
+    
+    <select id="selectAntiFraudClueById" parameterType="Long" resultMap="AntiFraudClueResult">
+        <include refid="selectAntiFraudClueVo"/>
+        where c.id = #{id}
+    </select>
+
+    <select id="getMaxClueNo" resultType="String">
+        select clue_no from anti_fraud_clue order by clue_no desc limit 1
+    </select>
+        
+    <insert id="insertAntiFraudClue" parameterType="AntiFraudClue" useGeneratedKeys="true" keyProperty="id">
+        insert into anti_fraud_clue
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="clueNo != null and clueNo != ''">clue_no,</if>
+            <if test="categoryId != null">category_id,</if>
+            <if test="title != null and title != ''">title,</if>
+            <if test="description != null and description != ''">description,</if>
+            <if test="evidenceFiles != null">evidence_files,</if>
+            <if test="contactInfo != null">contact_info,</if>
+            <if test="location != null">location,</if>
+            <if test="occurTime != null">occur_time,</if>
+            <if test="isAnonymous != null">is_anonymous,</if>
+            <if test="submitUserId != null">submit_user_id,</if>
+            <if test="submitTime != null">submit_time,</if>
+            <if test="priorityLevel != null">priority_level,</if>
+            <if test="processStatus != null">process_status,</if>
+            <if test="assignTo != null">assign_to,</if>
+            <if test="assignTime != null">assign_time,</if>
+            <if test="processResult != null">process_result,</if>
+            <if test="processTime != null">process_time,</if>
+            <if test="closeTime != null">close_time,</if>
+            <if test="feedbackContent != null">feedback_content,</if>
+            <if test="feedbackTime != null">feedback_time,</if>
+            <if test="isVerified != null">is_verified,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="clueNo != null and clueNo != ''">#{clueNo},</if>
+            <if test="categoryId != null">#{categoryId},</if>
+            <if test="title != null and title != ''">#{title},</if>
+            <if test="description != null and description != ''">#{description},</if>
+            <if test="evidenceFiles != null">#{evidenceFiles},</if>
+            <if test="contactInfo != null">#{contactInfo},</if>
+            <if test="location != null">#{location},</if>
+            <if test="occurTime != null">#{occurTime},</if>
+            <if test="isAnonymous != null">#{isAnonymous},</if>
+            <if test="submitUserId != null">#{submitUserId},</if>
+            <if test="submitTime != null">#{submitTime},</if>
+            <if test="priorityLevel != null">#{priorityLevel},</if>
+            <if test="processStatus != null">#{processStatus},</if>
+            <if test="assignTo != null">#{assignTo},</if>
+            <if test="assignTime != null">#{assignTime},</if>
+            <if test="processResult != null">#{processResult},</if>
+            <if test="processTime != null">#{processTime},</if>
+            <if test="closeTime != null">#{closeTime},</if>
+            <if test="feedbackContent != null">#{feedbackContent},</if>
+            <if test="feedbackTime != null">#{feedbackTime},</if>
+            <if test="isVerified != null">#{isVerified},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateAntiFraudClue" parameterType="AntiFraudClue">
+        update anti_fraud_clue
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="description != null and description != ''">description = #{description},</if>
+            <if test="evidenceFiles != null">evidence_files = #{evidenceFiles},</if>
+            <if test="contactInfo != null">contact_info = #{contactInfo},</if>
+            <if test="location != null">location = #{location},</if>
+            <if test="occurTime != null">occur_time = #{occurTime},</if>
+            <if test="priorityLevel != null">priority_level = #{priorityLevel},</if>
+            <if test="processStatus != null">process_status = #{processStatus},</if>
+            <if test="assignTo != null">assign_to = #{assignTo},</if>
+            <if test="assignTime != null">assign_time = #{assignTime},</if>
+            <if test="processResult != null">process_result = #{processResult},</if>
+            <if test="processTime != null">process_time = #{processTime},</if>
+            <if test="closeTime != null">close_time = #{closeTime},</if>
+            <if test="feedbackContent != null">feedback_content = #{feedbackContent},</if>
+            <if test="feedbackTime != null">feedback_time = #{feedbackTime},</if>
+            <if test="isVerified != null">is_verified = #{isVerified},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteAntiFraudClueById" parameterType="Long">
+        delete from anti_fraud_clue where id = #{id}
+    </delete>
+
+    <delete id="deleteAntiFraudClueByIds" parameterType="String">
+        delete from anti_fraud_clue where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <update id="assignClue">
+        update anti_fraud_clue
+        set assign_to = #{assignTo},
+            assign_time = NOW(),
+            process_status = '1'
+        where id = #{id}
+    </update>
+
+    <update id="processClue">
+        update anti_fraud_clue
+        set process_result = #{processResult},
+            process_time = NOW(),
+            process_status = '2'
+        where id = #{id}
+    </update>
+
+    <update id="feedbackClue">
+        update anti_fraud_clue
+        set feedback_content = #{feedbackContent},
+            feedback_time = NOW()
+        where id = #{id}
+    </update>
+
+    <update id="closeClue" parameterType="Long">
+        update anti_fraud_clue
+        set process_status = '3',
+            close_time = NOW()
+        where id = #{id}
+    </update>
+
+    <select id="statisticsByStatus" resultType="java.util.Map">
+        SELECT 
+            CASE process_status 
+                WHEN '0' THEN '待处理'
+                WHEN '1' THEN '处理中'
+                WHEN '2' THEN '已处理'
+                WHEN '3' THEN '已关闭'
+                ELSE '未知'
+            END as name,
+            COUNT(*) as value
+        FROM anti_fraud_clue
+        GROUP BY process_status
+    </select>
+
+    <select id="statisticsByCategory" resultType="java.util.Map">
+        SELECT 
+            cat.category_name as name,
+            COUNT(c.id) as value
+        FROM anti_fraud_clue_category cat
+        LEFT JOIN anti_fraud_clue c ON cat.id = c.category_id
+        WHERE cat.status = '0'
+        GROUP BY cat.id, cat.category_name
+        ORDER BY value DESC
+        LIMIT 10
+    </select>
+</mapper>
+

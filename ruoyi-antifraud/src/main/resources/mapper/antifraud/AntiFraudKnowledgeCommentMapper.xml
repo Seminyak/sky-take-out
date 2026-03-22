@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.antifraud.mapper.AntiFraudKnowledgeCommentMapper">
+    
+    <resultMap type="AntiFraudKnowledgeComment" id="AntiFraudKnowledgeCommentResult">
+        <result property="id"    column="id"    />
+        <result property="knowledgeId"    column="knowledge_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="parentId"    column="parent_id"    />
+        <result property="content"    column="content"    />
+        <result property="likeCount"    column="like_count"    />
+        <result property="status"    column="status"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="knowledgeTitle"    column="knowledge_title"    />
+        <result property="nickName"    column="nick_name"    />
+        <result property="avatar"    column="avatar"    />
+        <result property="parentNickName"    column="parent_nick_name"    />
+    </resultMap>
+
+    <sql id="selectAntiFraudKnowledgeCommentVo">
+        select c.id, c.knowledge_id, c.user_id, c.parent_id, c.content, c.like_count, c.status, c.create_time,
+               k.title as knowledge_title,
+               u.nick_name,
+               u.avatar,
+               pu.nick_name as parent_nick_name
+        from anti_fraud_knowledge_comment c
+        left join anti_fraud_knowledge k on c.knowledge_id = k.id
+        left join sys_user u on c.user_id = u.user_id
+        left join anti_fraud_knowledge_comment pc on c.parent_id = pc.id
+        left join sys_user pu on pc.user_id = pu.user_id
+    </sql>
+
+    <select id="selectAntiFraudKnowledgeCommentList" parameterType="AntiFraudKnowledgeComment" resultMap="AntiFraudKnowledgeCommentResult">
+        <include refid="selectAntiFraudKnowledgeCommentVo"/>
+        <where>  
+            <if test="knowledgeId != null "> and c.knowledge_id = #{knowledgeId}</if>
+            <if test="userId != null "> and c.user_id = #{userId}</if>
+            <if test="parentId != null "> and c.parent_id = #{parentId}</if>
+            <if test="status != null  and status != ''"> and c.status = #{status}</if>
+        </where>
+        order by c.create_time desc
+    </select>
+    
+    <select id="selectAntiFraudKnowledgeCommentById" parameterType="Long" resultMap="AntiFraudKnowledgeCommentResult">
+        <include refid="selectAntiFraudKnowledgeCommentVo"/>
+        where c.id = #{id}
+    </select>
+
+    <select id="selectTopCommentsByKnowledgeId" parameterType="Long" resultMap="AntiFraudKnowledgeCommentResult">
+        <include refid="selectAntiFraudKnowledgeCommentVo"/>
+        where c.knowledge_id = #{knowledgeId} and c.parent_id = 0 and c.status = '0'
+        order by c.create_time desc
+    </select>
+
+    <select id="selectChildCommentsByParentId" parameterType="Long" resultMap="AntiFraudKnowledgeCommentResult">
+        <include refid="selectAntiFraudKnowledgeCommentVo"/>
+        where c.parent_id = #{parentId} and c.status = '0'
+        order by c.create_time asc
+    </select>
+
+    <select id="countByKnowledgeId" resultType="int">
+        select count(*) from anti_fraud_knowledge_comment where knowledge_id = #{knowledgeId} and status = '0'
+    </select>
+
+    <select id="countByUserId" resultType="int">
+        select count(*) from anti_fraud_knowledge_comment where user_id = #{userId}
+    </select>
+        
+    <insert id="insertAntiFraudKnowledgeComment" parameterType="AntiFraudKnowledgeComment" useGeneratedKeys="true" keyProperty="id">
+        insert into anti_fraud_knowledge_comment
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="knowledgeId != null">knowledge_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="parentId != null">parent_id,</if>
+            <if test="content != null">content,</if>
+            <if test="likeCount != null">like_count,</if>
+            <if test="status != null">status,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="knowledgeId != null">#{knowledgeId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="parentId != null">#{parentId},</if>
+            <if test="content != null">#{content},</if>
+            <if test="likeCount != null">#{likeCount},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateAntiFraudKnowledgeComment" parameterType="AntiFraudKnowledgeComment">
+        update anti_fraud_knowledge_comment
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="content != null">content = #{content},</if>
+            <if test="likeCount != null">like_count = #{likeCount},</if>
+            <if test="status != null">status = #{status},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="increaseLikeCount">
+        update anti_fraud_knowledge_comment set like_count = like_count + 1 where id = #{id}
+    </update>
+
+    <update id="decreaseLikeCount">
+        update anti_fraud_knowledge_comment set like_count = like_count - 1 where id = #{id} and like_count > 0
+    </update>
+
+    <delete id="deleteAntiFraudKnowledgeCommentById" parameterType="Long">
+        delete from anti_fraud_knowledge_comment where id = #{id}
+    </delete>
+
+    <delete id="deleteAntiFraudKnowledgeCommentByIds" parameterType="String">
+        delete from anti_fraud_knowledge_comment where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
+

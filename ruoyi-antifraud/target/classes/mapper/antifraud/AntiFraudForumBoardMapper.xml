@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.antifraud.mapper.AntiFraudForumBoardMapper">
+    
+    <resultMap type="AntiFraudForumBoard" id="AntiFraudForumBoardResult">
+        <result property="id"    column="id"    />
+        <result property="boardName"    column="board_name"    />
+        <result property="boardDesc"    column="board_desc"    />
+        <result property="icon"    column="icon"    />
+        <result property="sortOrder"    column="sort_order"    />
+        <result property="status"    column="status"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="postCount"    column="post_count"    />
+    </resultMap>
+
+    <sql id="selectAntiFraudForumBoardVo">
+        select b.id, b.board_name, b.board_desc, b.icon, b.sort_order, b.status, 
+               b.create_by, b.create_time, b.update_by, b.update_time,
+               (select count(*) from anti_fraud_forum_post p where p.board_id = b.id and p.status = '1') as post_count
+        from anti_fraud_forum_board b
+    </sql>
+
+    <select id="selectAntiFraudForumBoardList" parameterType="AntiFraudForumBoard" resultMap="AntiFraudForumBoardResult">
+        <include refid="selectAntiFraudForumBoardVo"/>
+        <where>  
+            <if test="boardName != null  and boardName != ''"> and board_name like concat('%', #{boardName}, '%')</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+        </where>
+        order by b.sort_order, b.id
+    </select>
+    
+    <select id="selectAntiFraudForumBoardById" parameterType="Long" resultMap="AntiFraudForumBoardResult">
+        <include refid="selectAntiFraudForumBoardVo"/>
+        where b.id = #{id}
+    </select>
+
+    <insert id="insertAntiFraudForumBoard" parameterType="AntiFraudForumBoard" useGeneratedKeys="true" keyProperty="id">
+        insert into anti_fraud_forum_board
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="boardName != null and boardName != ''">board_name,</if>
+            <if test="boardDesc != null">board_desc,</if>
+            <if test="icon != null">icon,</if>
+            <if test="sortOrder != null">sort_order,</if>
+            <if test="status != null">status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="boardName != null and boardName != ''">#{boardName},</if>
+            <if test="boardDesc != null">#{boardDesc},</if>
+            <if test="icon != null">#{icon},</if>
+            <if test="sortOrder != null">#{sortOrder},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateAntiFraudForumBoard" parameterType="AntiFraudForumBoard">
+        update anti_fraud_forum_board
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="boardName != null and boardName != ''">board_name = #{boardName},</if>
+            <if test="boardDesc != null">board_desc = #{boardDesc},</if>
+            <if test="icon != null">icon = #{icon},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteAntiFraudForumBoardById" parameterType="Long">
+        delete from anti_fraud_forum_board where id = #{id}
+    </delete>
+
+    <delete id="deleteAntiFraudForumBoardByIds" parameterType="String">
+        delete from anti_fraud_forum_board where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
